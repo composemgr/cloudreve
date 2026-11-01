@@ -1,59 +1,43 @@
-# nginx proxy address - http://172.17.0.1:5212
+# nginx proxy address - http://172.17.0.1:64139
 
 name: cloudreve
 x-logging: &default-logging
-  driver: json-file
   options:
-    max-size: "5m"
-    max-file: "1"
+    max-size: '5m'
+    max-file: '1'
+  driver: json-file
 
 services:
   app:
     image: cloudreve/cloudreve:latest
-    pull_policy: always
     container_name: cloudreve-app
+    domainname: ${BASE_DOMAIN_NAME:-example.com}
     hostname: ${BASE_HOST_NAME:-$HOSTNAME}
     restart: always
+    pull_policy: always
     logging: *default-logging
-    networks:
-      - cloudreve
-      - proxy
-      - cloudflare
-    ports:
-      - "172.17.0.1:5212:5212"
     environment:
       TZ: ${TZ:-America/New_York}
+      CLOUDREVE_MODE: ${CLOUDREVE_MODE:-revela}
+      CLOUDREVE_PORT: 5212
+      CLOUDREVE_QUOTA: ${CLOUDREVE_QUOTA:-0}
+      CLOUDREVE_SITEURL: http://${BASE_HOST_NAME:-$HOSTNAME}
+      CLOUDREVE_CREDENTIAL_KEY: ${APP_SECRET_KEY:-replace-with-a-random-32-byte-hex-string}
+      CLOUDREVE_CREDENTIAL_ISSUER: ${CLOUDREVE_CREDENTIAL_ISSUER:-cloudreve}
+      CLOUDREVE_ADMIN_USER: ${APP_ADMIN_USER:-admin}
+      CLOUDREVE_ADMIN_PASSWORD: ${APP_ADMIN_PASS:-replace-with-a-random-password}
+      CLOUDREVE_ADMIN_EMAIL: ${APP_ADMIN_USER:-admin}@${BASE_DOMAIN_NAME:-example.com}
+      CLOUDREVE_CDN_TYPE: 0
       CONTAINER_NAME: cloudreve-app
       HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+    ports:
+      - '172.17.0.1:64139:5212'
     volumes:
-      - ./volumes/data/cloudreve:/cloudreve/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5212"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    labels:
-      - 'traefik.enable=true'
-      - 'cloudflare.enable=true'
-      - 'traefik.docker.network=proxy'
-      - 'cloudflare.service=http://cloudreve-app:5212'
-      - 'cloudflare.hostname=cloudreve.${CLOUDFLARE_ZONE_NAME:-}'
-      - 'traefik.http.routers.cloudreve-app.entrypoints=http'
-      - 'traefik.http.routers.cloudreve-app-secure.tls=true'
-      - 'traefik.http.routers.cloudreve-app.rule=Host($(${BASE_HOST_NAME:-$HOSTNAME}))'
-      - 'traefik.http.middlewares.cloudreve-app-https-redirect.redirectscheme.scheme=https'
-      - 'traefik.http.routers.cloudreve-app.middlewares=cloudreve-app-https-redirect'
-      - 'traefik.http.routers.cloudreve-app-secure.entrypoints=https'
-      - 'traefik.http.routers.cloudreve-app-secure.rule=Host($(${BASE_HOST_NAME:-$HOSTNAME}))'
-      - 'traefik.http.routers.cloudreve-app-secure.tls.certresolver=cloudflare'
-      - 'traefik.http.routers.cloudreve-app-secure.service=cloudreve-app'
-      - 'traefik.http.services.cloudreve-app.loadbalancer.server.port=5212'
+      - './volumes/data/cloudreve:/cloudreve/data'
+    networks:
+      - cloudreve
 
 networks:
   cloudreve:
     name: cloudreve
     external: false
-  proxy:
-    external: true
-  cloudflare:
-    external: true
