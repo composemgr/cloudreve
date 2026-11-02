@@ -84,6 +84,8 @@ docker compose -f docker-compose.traefik.yaml --env-file .env up -d
 
 - **Web Interface**: http://172.17.0.1:64139
 
+Non-HTTP protocol ports are published identically in all three compose variants, because they cannot be proxied over HTTP: `6888` tcp and udp (BitTorrent).
+
 ## 📂 Volumes
 
 - `./volumes/data/cloudreve` - Uploaded files and database

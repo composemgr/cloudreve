@@ -28,6 +28,9 @@ services:
       CLOUDREVE_CDN_TYPE: 0
       CONTAINER_NAME: cloudreve-app
       HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+    ports:
+      - '6888:6888'
+      - '6888:6888/udp'
     volumes:
       - './volumes/data/cloudreve:/cloudreve/data'
     labels:
